@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Begrepp – Livets uppkomst, utveckling och mångfald</title>
+<style>
+:root {
+  --bg:#ffffff; --bg2:#f5f4f0; --bg3:#eeede8;
+  --text:#1a1a18; --text2:#6b6a65;
+  --border:rgba(0,0,0,0.12); --border2:rgba(0,0,0,0.22);
+  --r:10px; --rl:14px;
+  --xp:#1D9E75; --xpl:#E1F5EE; --xpd:#085041;
+  --wrong:#E24B4A; --wrongl:#FCEBEB;
+  --streak:#EF9F27; --streakl:#FAEEDA;
+  --bl:#E6F1FB; --bd:#0C447C;
+  --lvl:#534AB7; --lvll:#EEEDFE; --lvld:#26215C;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1e1e1c; --bg2:#2a2a27; --bg3:#323230;
+  --text:#f0efe8; --text2:#9a9990;
+  --border:rgba(255,255,255,0.10); --border2:rgba(255,255,255,0.20);
+  --xpl:#04342C; --xpd:#9FE1CB;
+  --wrongl:#501313; --streakl:#412402;
+  --bl:#042C53; --bd:#85B7EB;
+  --lvll:#26215C; --lvld:#CECBF6;
+}}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem 4rem;}
+#game{background:var(--bg);border-radius:var(--rl);border:0.5px solid var(--border);max-width:620px;width:100%;padding:2rem 1.75rem;position:relative;overflow:hidden;}
+h1.logo{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:1.5rem;letter-spacing:0.05em;text-transform:uppercase;}
+#level-row{display:flex;align-items:center;gap:10px;margin-bottom:0.6rem;}
+#level-badge{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--lvll);color:var(--lvld);white-space:nowrap;}
+#xp-bar-wrap{flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+#xp-bar{height:100%;background:var(--lvl);border-radius:4px;transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+#xp-label{font-size:12px;color:var(--text2);white-space:nowrap;}
+#topbar{display:flex;align-items:center;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.stat{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg2);color:var(--text2);}
+.stat span{font-size:14px;font-weight:500;color:var(--text);}
+#q-bar-wrap{flex:1;min-width:80px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+#q-bar{height:100%;background:var(--xp);border-radius:3px;transition:width 0.4s ease;}
+#card{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--rl);padding:1.5rem 1.5rem 1.25rem;min-height:120px;display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem;transition:background 0.2s,border-color 0.2s;}
+#card.shake{animation:shake 0.35s;}
+#card.correct-flash{background:var(--xpl);border-color:var(--xp);}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+#mode-badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:999px;align-self:flex-start;}
+.badge-mc{background:var(--xpl);color:var(--xpd);}
+.badge-tf{background:var(--streakl);color:#633806;}
+.badge-fill{background:var(--bl);color:var(--bd);}
+#question-text{font-size:17px;font-weight:500;color:var(--text);line-height:1.5;}
+#sub-text{font-size:14px;color:var(--text2);line-height:1.6;}
+#options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.opt-btn{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;line-height:1.4;transition:background 0.1s,border-color 0.1s;}
+.opt-btn:hover:not(:disabled){background:var(--bg3);border-color:var(--border2);}
+.opt-btn.correct{background:var(--xpl);border-color:var(--xp);color:var(--xpd);font-weight:500;}
+.opt-btn.wrong{background:var(--wrongl);border-color:var(--wrong);color:#501313;}
+.opt-btn:disabled{cursor:default;}
+#fill-row{display:flex;gap:8px;margin-bottom:1rem;}
+#fill-input{flex:1;padding:9px 12px;font-size:15px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg);color:var(--text);outline:none;transition:border-color 0.15s;}
+#fill-input:focus{border-color:var(--xp);}
+#fill-submit{padding:9px 16px;font-size:14px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);cursor:pointer;color:var(--text);}
+#fill-submit:hover{background:var(--bg3);}
+#tf-row{display:flex;gap:8px;margin-bottom:1rem;}
+.tf-btn{flex:1;padding:11px;font-size:15px;font-weight:500;border-radius:var(--r);border:0.5px solid var(--border);background:var(--bg2);cursor:pointer;color:var(--text);transition:background 0.1s;}
+.tf-btn:hover:not(:disabled){background:var(--bg3);}
+.tf-btn.correct{background:var(--xpl);border-color:var(--xp);color:var(--xpd);}
+.tf-btn.wrong{background:var(--wrongl);border-color:var(--wrong);color:#501313;}
+.tf-btn:disabled{cursor:default;}
+#feedback{font-size:14px;min-height:20px;margin-bottom:8px;line-height:1.5;}
+#feedback.ok{color:var(--xpd);}
+#feedback.err{color:var(--wrong);}
+#next-btn{width:100%;padding:11px;font-size:15px;font-weight:500;border-radius:var(--r);border:0.5px solid var(--border2);background:var(--bg2);cursor:pointer;color:var(--text);display:none;transition:background 0.1s;}
+#next-btn:hover{background:var(--bg3);}
+.xp-pop{position:absolute;right:1.75rem;font-size:18px;font-weight:500;color:var(--xp);pointer-events:none;animation:floatUp 1.1s ease-out forwards;}
+.streak-pop{position:absolute;left:50%;transform:translateX(-50%);font-size:15px;font-weight:500;color:var(--streak);pointer-events:none;white-space:nowrap;animation:floatUp 1.4s ease-out forwards;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) translateX(0)}100%{opacity:0;transform:translateY(-55px) translateX(0)}}
+.streak-pop{animation:floatUpCenter 1.4s ease-out forwards;}
+@keyframes floatUpCenter{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(-55px)}}
+#levelup-banner{display:none;position:absolute;left:0;right:0;top:0;padding:12px;text-align:center;background:var(--lvll);color:var(--lvld);font-size:15px;font-weight:500;border-bottom:0.5px solid var(--lvl);z-index:10;}
+#summary{display:none;padding:1rem 0 0.5rem;}
+#sum-header{text-align:center;margin-bottom:1.5rem;}
+#sum-header h2{font-size:26px;font-weight:500;margin-bottom:6px;}
+#sum-header p{font-size:15px;color:var(--text2);}
+#sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem;}
+.sum-stat{background:var(--bg2);border-radius:var(--r);padding:14px 6px;text-align:center;}
+.sum-stat .val{font-size:24px;font-weight:500;}
+.sum-stat .lbl{font-size:11px;color:var(--text2);margin-top:3px;}
+#sum-bar-section{margin-bottom:1.5rem;}
+#sum-bar-label{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px;}
+#sum-bar-wrap{height:10px;background:var(--bg3);border-radius:5px;overflow:hidden;}
+#sum-bar{height:100%;border-radius:5px;transition:width 1s ease;}
+#sum-mistakes{margin-bottom:1.5rem;}
+#sum-mistakes h3{font-size:14px;font-weight:500;color:var(--text2);margin-bottom:8px;}
+.mistake-item{display:flex;gap:8px;padding:8px 10px;border-radius:var(--r);background:var(--wrongl);border:0.5px solid var(--wrong);margin-bottom:6px;font-size:13px;line-height:1.5;}
+.mistake-item strong{color:var(--wrong);min-width:90px;flex-shrink:0;}
+#restart-btn{width:100%;padding:11px;font-size:15px;font-weight:500;border-radius:var(--r);border:0.5px solid var(--border2);background:var(--bg2);cursor:pointer;color:var(--text);}
+#restart-btn:hover{background:var(--bg3);}
+#start-screen{text-align:center;padding:1.5rem 0 0.5rem;}
+#start-screen h2{font-size:24px;font-weight:500;margin-bottom:10px;}
+#start-screen p{font-size:15px;color:var(--text2);margin-bottom:1.25rem;line-height:1.6;max-width:380px;margin-left:auto;margin-right:auto;}
+.mode-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;}
+.mtag{font-size:12px;padding:4px 11px;border-radius:999px;border:0.5px solid var(--border);color:var(--text2);}
+#start-btn{padding:11px 28px;font-size:15px;border-radius:var(--r);border:0.5px solid var(--border2);background:var(--bg2);cursor:pointer;color:var(--text);}
+#start-btn:hover{background:var(--bg3);}
+@media(max-width:480px){
+  #options-grid{grid-template-columns:1fr;}
+  body{padding:1rem 0.5rem 3rem;}
+  #game{padding:1.25rem 1rem;}
+  #sum-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="levelup-banner"></div>
+  <h1 class="logo">Begrepp – Livets uppkomst, utveckling och mångfald</h1>
+
+  <div id="start-screen">
+    <h2>Begreppsträning</h2>
+    <p>Träna på alla 46 begrepp med tre olika frågetyper. Felaktiga svar dyker upp igen tills du har koll!</p>
+    <div class="mode-tags">
+      <span class="mtag">Flervalsfrågor</span>
+      <span class="mtag">Sant eller falskt</span>
+      <span class="mtag">Skriv svaret</span>
+    </div>
+    <button id="start-btn" onclick="startGame()">Starta spelet</button>
+  </div>
+
+  <div id="game-area" style="display:none">
+    <div id="level-row">
+      <div id="level-badge">Nybörjare — Nivå 1</div>
+      <div id="xp-bar-wrap"><div id="xp-bar" style="width:0%"></div></div>
+      <div id="xp-label">0 / 50 XP</div>
+    </div>
+    <div id="topbar">
+      <div class="stat">Streak <span id="streak-val">0</span></div>
+      <div class="stat">Rätt <span id="correct-val">0</span></div>
+      <div id="q-bar-wrap"><div id="q-bar" style="width:0%"></div></div>
+      <div class="stat" id="q-counter">0 / 0</div>
+    </div>
+    <div id="card">
+      <div id="mode-badge" class="badge-mc">Flerval</div>
+      <div id="question-text"></div>
+      <div id="sub-text" style="display:none"></div>
+    </div>
+    <div id="options-grid"></div>
+    <div id="fill-row" style="display:none">
+      <input id="fill-input" type="text" placeholder="Skriv begreppet..." autocomplete="off"/>
+      <button id="fill-submit" onclick="submitFill()">Svara</button>
+    </div>
+    <div id="tf-row" style="display:none">
+      <button class="tf-btn" id="tf-true" onclick="answerTF(true)">Sant</button>
+      <button class="tf-btn" id="tf-false" onclick="answerTF(false)">Falskt</button>
+    </div>
+    <div id="feedback"></div>
+    <button id="next-btn" onclick="nextQuestion()">Nästa fråga</button>
+  </div>
+
+  <div id="summary">
+    <div id="sum-header">
+      <h2 id="sum-title">Bra jobbat!</h2>
+      <p id="sum-desc"></p>
+    </div>
+    <div id="sum-grid">
+      <div class="sum-stat"><div class="val" id="sum-xp">0</div><div class="lbl">XP</div></div>
+      <div class="sum-stat"><div class="val" id="sum-level">1</div><div class="lbl">Nivå</div></div>
+      <div class="sum-stat"><div class="val" id="sum-correct">0</div><div class="lbl">Rätt</div></div>
+      <div class="sum-stat"><div class="val" id="sum-streak">0</div><div class="lbl">Bästa streak</div></div>
+    </div>
+    <div id="sum-bar-section">
+      <div id="sum-bar-label"><span>Träffsäkerhet</span><span id="sum-pct">0%</span></div>
+      <div id="sum-bar-wrap"><div id="sum-bar" style="width:0%"></div></div>
+    </div>
+    <div id="sum-mistakes"></div>
+    <button id="restart-btn" onclick="startGame()">Spela igen</button>
+  </div>
+</div>
+
+<script>
+const TERMS = [
+  {t:"Amfibier",       d:"Ett annat namn på groddjur.",                                                                   g:"djurgrupper"},
+  {t:"Arkéer",         d:"Encellliga organismer uppbyggda av en prokaryot cell. Kan leva i extrema miljöer.",             g:"mikro"},
+  {t:"Art",            d:"En grupp organismer som kan få fertila ungar tillsammans.",                                      g:"klassificering"},
+  {t:"Avkomma",        d:"Produkten av fortplantning – en ny organism som har en eller flera föräldrar.",                 g:"fortplantning"},
+  {t:"Bakterier",      d:"Encellliga prokaryota organismer. Var det första livet på jorden.",                             g:"mikro"},
+  {t:"Cell",           d:"Den minsta enhet som bygger upp en levande organism.",                                           g:"cell"},
+  {t:"Celldelning",    d:"Cellens sätt att föröka sig – en cell ger upphov till två nya celler.",                        g:"cell"},
+  {t:"Cellkärna",      d:"Finns bara i eukaryota celler och innehåller organismens gener.",                               g:"cell"},
+  {t:"Cellmembran",    d:"Tunn hinna som omger cellen och påverkar vilka ämnen som passerar in och ut.",                 g:"cell"},
+  {t:"Cellvägg",       d:"Omger växtcellen utanför cellmembranet och ger cellen stadga.",                                g:"cell"},
+  {t:"Cyanobakterier", d:"Bakterier med fotosyntes som spelade en nyckelroll vid syresättningen av atmosfären.",          g:"mikro"},
+  {t:"Dinosaurier",    d:"Kräldjur som levde för ca 230–65 miljoner år sedan och dominerade livet på land.",             g:"evolution"},
+  {t:"DNA",            d:"Det kemiska ämne som generna består av.",                                                        g:"genetik"},
+  {t:"Domän",          d:"Den översta indelningen av allt liv: bakterier, arkéer och eukaryoter.",                       g:"klassificering"},
+  {t:"Däggdjur",       d:"Djurgrupp som andas med lungor, är jämnvarma och producerar mjölk till ungarna.",              g:"djurgrupper"},
+  {t:"Encellliga organismer", d:"Organismer som består av en enda cell, t.ex. bakterier, arkéer och protister.",         g:"mikro"},
+  {t:"Eukaryoter",     d:"Organismer med minst en cell med cellkärna. Delas in i växter, djur, svampar och protister.",  g:"klassificering"},
+  {t:"Familj",         d:"Taxonomisk nivå som består av ett eller flera nära besläktade släkten.",                       g:"klassificering"},
+  {t:"Fertil",         d:"Förmåga att fortplanta sig.",                                                                   g:"fortplantning"},
+  {t:"Flercelliga organismer", d:"Organismer som består av flera celler, t.ex. djur, växter och de flesta svampar.",    g:"mikro"},
+  {t:"Fortplantning",  d:"När organismer förökar sig och bildar avkomma.",                                                g:"fortplantning"},
+  {t:"Fotosyntes",     d:"Process där växten tillverkar energirika kolhydrater med hjälp av solenergi.",                  g:"cell"},
+  {t:"Förmänniskor",   d:"Föregångarna till vårt eget släkte Homo.",                                                     g:"evolution"},
+  {t:"Gen",            d:"Består av DNA och överför en ärftlig egenskap från föräldrar till ungar.",                     g:"genetik"},
+  {t:"Hybrid",         d:"En korsning mellan två olika arter. Ungarna är sterila och kan inte reproducera sig.",          g:"fortplantning"},
+  {t:"Inre befruktning", d:"Äggen befruktas inuti honans kropp.",                                                        g:"fortplantning"},
+  {t:"Kambriska explosionen", d:"Den kraftiga ökningen av flercelligt djurliv för ca 540 miljoner år sedan.",            g:"evolution"},
+  {t:"Klorofyll",      d:"Det gröna färgämne i växten som binder solenergi och behövs för fotosyntesen.",                g:"cell"},
+  {t:"Människoapor",   d:"Grupp som inkluderar orangutanger, gorillor, schimpanser och människor.",                      g:"djurgrupper"},
+  {t:"Neandertalmänniskan", d:"En människoart som levde i Europa och Asien till för ca 30 000 år sedan.",               g:"evolution"},
+  {t:"Organism",       d:"Ett annat namn på en levande varelse.",                                                         g:"klassificering"},
+  {t:"Pikaia",         d:"Det första kända ryggsträngsdjuret.",                                                           g:"evolution"},
+  {t:"Primater",       d:"En grupp däggdjur som indelas i halvapor, spökdjur och apor – dit människan hör.",            g:"djurgrupper"},
+  {t:"Prokaryoter",    d:"Encellliga organismer som saknar cellkärna. Delas in i bakterier och arkéer.",                 g:"mikro"},
+  {t:"Protister",      d:"Encellliga organismer med cellkärna, t.ex. protozoer, alger och slemsvampar.",                 g:"mikro"},
+  {t:"Reptiler",       d:"Ett annat namn på kräldjur.",                                                                   g:"djurgrupper"},
+  {t:"Ryggradsdjur",   d:"Djur med ett inre skelett. Delas in i fiskar, groddjur, kräldjur, fåglar och däggdjur.",      g:"djurgrupper"},
+  {t:"Ryggradslösa djur", d:"Djur som saknar inre skelett, t.ex. leddjur, nässeldjur och blötdjur.",                   g:"djurgrupper"},
+  {t:"Ryggsträngsdjur", d:"Djur med en enkelt byggd ryggrad.",                                                           g:"djurgrupper"},
+  {t:"Släkte",         d:"Taxonomisk nivå med en eller flera nära besläktade arter inom en familj.",                     g:"klassificering"},
+  {t:"Snöbollsjorden", d:"Hypotes om en istid där hela jordens yta täcktes av snö och is i ca en halv miljard år.",     g:"evolution"},
+  {t:"Steril",         d:"Oförmåga att fortplanta sig.",                                                                  g:"fortplantning"},
+  {t:"Svampdjur",      d:"Enkla flercelliga vattenlevande djur med bara ett fåtal specialiserade celler.",               g:"djurgrupper"},
+  {t:"Trilobiter",     d:"En utdöd djurgrupp som var den mest avancerade djurgruppen i 250 miljoner år.",                g:"evolution"},
+  {t:"Vetenskapligt namn", d:"Består av ett släktnamn och ett artnamn på latin.",                                        g:"klassificering"},
+  {t:"Yttre befruktning", d:"Äggen läggs och befruktas utanför honans kropp.",                                           g:"fortplantning"}
+];
+
+const XP_PER_LEVEL = 50;
+const LEVEL_NAMES = ["Nybörjare","Lärling","Elev","Kunnig","Expert","Mästare","Legendar"];
+const SESSION_SIZE = 15;
+
+let queue=[], wrongBuffer=[], mistakes=[];
+let answered=0, correct=0, xp=0, streak=0, bestStreak=0;
+let current=null, currentMode=null, currentCorrect=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function getDistractors(item, n) {
+  let same = shuffle(TERMS.filter(t => t.t !== item.t && t.g === item.g));
+  let other = shuffle(TERMS.filter(t => t.t !== item.t && t.g !== item.g));
+  return same.concat(other).slice(0, n);
+}
+
+function getLevel(xpVal){ return Math.floor(xpVal / XP_PER_LEVEL) + 1; }
+function getLevelName(lv){ return (LEVEL_NAMES[Math.min(lv-1, LEVEL_NAMES.length-1)]) + ' — Nivå ' + lv; }
+
+function startGame(){
+  queue = shuffle([...TERMS]).slice(0, SESSION_SIZE).map(item => ({item}));
+  wrongBuffer=[]; mistakes=[]; answered=0; correct=0; xp=0; streak=0; bestStreak=0;
+  document.getElementById('start-screen').style.display='none';
+  document.getElementById('summary').style.display='none';
+  document.getElementById('game-area').style.display='block';
+  document.getElementById('levelup-banner').style.display='none';
+  updateStats(); showNext();
+}
+
+function pickMode(){ let r=Math.random(); return r<0.5?'mc':r<0.75?'tf':'fill'; }
+
+function showNext(){
+  let entry;
+  if(wrongBuffer.length>0 && (queue.length===0 || Math.random()<0.4)) entry=wrongBuffer.shift();
+  else if(queue.length>0) entry=queue.shift();
+  else if(wrongBuffer.length>0) entry=wrongBuffer.shift();
+  else { showSummary(); return; }
+  current=entry.item; currentMode=pickMode(); renderQuestion();
+}
+
+function renderQuestion(){
+  let card=document.getElementById('card');
+  card.classList.remove('shake','correct-flash');
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').className='';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('options-grid').innerHTML='';
+  document.getElementById('fill-row').style.display='none';
+  document.getElementById('tf-row').style.display='none';
+  document.getElementById('sub-text').style.display='none';
+  let tB=document.getElementById('tf-true'); tB.disabled=false; tB.className='tf-btn';
+  let fB=document.getElementById('tf-false'); fB.disabled=false; fB.className='tf-btn';
+
+  let badge=document.getElementById('mode-badge');
+  let qt=document.getElementById('question-text');
+  let sub=document.getElementById('sub-text');
+
+  if(currentMode==='mc'){
+    badge.textContent='Flerval'; badge.className='badge-mc';
+    if(Math.random()<0.5){
+      qt.textContent='Vilket begrepp stämmer in på denna förklaring?';
+      sub.textContent=current.d; sub.style.display='block';
+      currentCorrect=current.t;
+      let opts=shuffle([current,...getDistractors(current,3)]);
+      let grid=document.getElementById('options-grid');
+      opts.forEach(o=>{
+        let b=document.createElement('button'); b.className='opt-btn'; b.textContent=o.t;
+        b.onclick=()=>answerMC(o.t===current.t, b, current.t);
+        grid.appendChild(b);
+      });
+    } else {
+      qt.textContent='Vad betyder "'+current.t+'"?';
+      currentCorrect=current.d;
+      let opts=shuffle([current,...getDistractors(current,3)]);
+      let grid=document.getElementById('options-grid');
+      opts.forEach(o=>{
+        let b=document.createElement('button'); b.className='opt-btn'; b.textContent=o.d;
+        b.onclick=()=>answerMC(o.t===current.t, b, current.d);
+        grid.appendChild(b);
+      });
+    }
+  } else if(currentMode==='tf'){
+    badge.textContent='Sant / Falskt'; badge.className='badge-tf';
+    let isTrue=Math.random()<0.5;
+    let shownDef=isTrue ? current.d : rand(TERMS.filter(t=>t.t!==current.t)).d;
+    currentCorrect=isTrue;
+    qt.textContent='Är detta rätt förklaring av "'+current.t+'"?';
+    sub.textContent=shownDef; sub.style.display='block';
+    document.getElementById('tf-row').style.display='flex';
+  } else {
+    badge.textContent='Skriv svaret'; badge.className='badge-fill';
+    qt.textContent='Vilket begrepp beskrivs här?';
+    sub.textContent=current.d; sub.style.display='block';
+    currentCorrect=current.t;
+    document.getElementById('fill-row').style.display='flex';
+    let fi=document.getElementById('fill-input');
+    fi.value=''; fi.disabled=false; fi.style.borderColor='';
+    document.getElementById('fill-submit').disabled=false;
+    setTimeout(()=>fi.focus(), 50);
+    fi.onkeydown=e=>{ if(e.key==='Enter') submitFill(); };
+  }
+}
+
+function answerMC(isCorrect, btn, correctText){
+  let grid=document.getElementById('options-grid');
+  Array.from(grid.children).forEach(b=>{
+    b.disabled=true;
+    if(b===btn && isCorrect) b.classList.add('correct');
+    else if(b===btn && !isCorrect) b.classList.add('wrong');
+    else if(!isCorrect && b.textContent===correctText) b.classList.add('correct');
+  });
+  processAnswer(isCorrect, null);
+}
+
+function answerTF(chosen){
+  let isCorrect=(chosen===currentCorrect);
+  let trueBtn=document.getElementById('tf-true');
+  let falseBtn=document.getElementById('tf-false');
+  trueBtn.disabled=true; falseBtn.disabled=true;
+  let chosenBtn=chosen?trueBtn:falseBtn;
+  let correctBtn=currentCorrect?trueBtn:falseBtn;
+  chosenBtn.classList.add(isCorrect?'correct':'wrong');
+  if(!isCorrect) correctBtn.classList.add('correct');
+  processAnswer(isCorrect, isCorrect ? null : 'Rätt svar: '+(currentCorrect?'Sant':'Falskt'));
+}
+
+function normalize(s){
+  s=s.toLowerCase().trim().replace(/\s+/g,' ');
+  s=s.replace(/(ernas|arnas|ernas|ernas|ades|nade|orna|erna|arna|ade|nas|ens|ets|ers|ars|ors|na|en|et|ar|er|or|s)$/,'');
+  return s;
+}
+function editDist(a,b){
+  if(Math.abs(a.length-b.length)>2) return 99;
+  let m=a.length,n=b.length;
+  let dp=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+    dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
+  return dp[m][n];
+}
+function fuzzyMatch(input, correct){
+  let a=input.toLowerCase().trim().replace(/\s+/g,' ');
+  let b=correct.toLowerCase().trim().replace(/\s+/g,' ');
+  if(a===b) return true;
+  if(normalize(a)===normalize(b)) return true;
+  if(a.length>3 && b.includes(a)) return true;
+  if(b.length>3 && a.includes(b)) return true;
+  if(a.length>5 && b.length>5 && editDist(a,b)<=1) return true;
+  return false;
+}
+function submitFill(){
+  let val=document.getElementById('fill-input').value.trim();
+  if(!val) return;
+  let ok=fuzzyMatch(val, currentCorrect);
+  document.getElementById('fill-input').disabled=true;
+  document.getElementById('fill-submit').disabled=true;
+  document.getElementById('fill-input').style.borderColor=ok?'var(--xp)':'var(--wrong)';
+  processAnswer(ok, ok ? null : 'Rätt svar: '+currentCorrect);
+}
+
+function processAnswer(isCorrect, customErrText){
+  answered++;
+  let card=document.getElementById('card');
+  let fb=document.getElementById('feedback');
+  let gameEl=document.getElementById('game');
+  let cardTop=card.getBoundingClientRect().top - gameEl.getBoundingClientRect().top + 8;
+
+  if(isCorrect){
+    correct++; streak++; if(streak>bestStreak) bestStreak=streak;
+    let bonus = streak>=5?3 : streak>=3?2 : 1;
+    let gained = 10*bonus;
+    let prevLevel=getLevel(xp);
+    xp+=gained;
+    let newLevel=getLevel(xp);
+    fb.className='ok';
+    fb.textContent = bonus>1 ? '+'+gained+' XP — '+bonus+'x streak-bonus!' : '+'+gained+' XP';
+    card.classList.add('correct-flash');
+    setTimeout(()=>card.classList.remove('correct-flash'), 500);
+    spawnPop('+'+gained+' XP', cardTop, false);
+    if(streak===3) spawnStreakPop('Streak x3!', cardTop+32);
+    if(streak===5) spawnStreakPop('Streak x5!', cardTop+32);
+    if(newLevel>prevLevel) showLevelUp(newLevel);
+  } else {
+    streak=0; fb.className='err';
+    fb.textContent = customErrText || ('Rätt svar: '+currentCorrect);
+    card.classList.add('shake');
+    wrongBuffer.push({item:current});
+    mistakes.push({t:current.t, d:current.d});
+  }
+  updateStats();
+  document.getElementById('next-btn').style.display='block';
+}
+
+function spawnPop(text, topPx, isStreak){
+  let el=document.createElement('div');
+  el.className='xp-pop';
+  el.textContent=text;
+  el.style.top=topPx+'px';
+  document.getElementById('game').appendChild(el);
+  setTimeout(()=>el.remove(), 1200);
+}
+
+function spawnStreakPop(text, topPx){
+  let el=document.createElement('div');
+  el.className='streak-pop';
+  el.textContent=text;
+  el.style.top=topPx+'px';
+  document.getElementById('game').appendChild(el);
+  setTimeout(()=>el.remove(), 1500);
+}
+
+function showLevelUp(lv){
+  let banner=document.getElementById('levelup-banner');
+  banner.textContent='Nivå upp! Du är nu '+getLevelName(lv)+'!';
+  banner.style.display='block';
+  setTimeout(()=>{ banner.style.display='none'; }, 2500);
+}
+
+function nextQuestion(){
+  if(queue.length===0 && wrongBuffer.length===0){ showSummary(); return; }
+  showNext();
+}
+
+function updateStats(){
+  let lv=getLevel(xp);
+  let inLv=xp % XP_PER_LEVEL;
+  let pct=Math.round((inLv/XP_PER_LEVEL)*100);
+  document.getElementById('level-badge').textContent=getLevelName(lv);
+  document.getElementById('xp-bar').style.width=pct+'%';
+  document.getElementById('xp-label').textContent=inLv+' / '+XP_PER_LEVEL+' XP';
+  document.getElementById('streak-val').textContent=streak;
+  document.getElementById('correct-val').textContent=correct;
+  let total=SESSION_SIZE+wrongBuffer.length;
+  document.getElementById('q-counter').textContent=Math.min(answered,total)+' / '+total;
+  document.getElementById('q-bar').style.width=Math.min(total>0?Math.round((answered/total)*100):0,100)+'%';
+}
+
+function showSummary(){
+  document.getElementById('game-area').style.display='none';
+  document.getElementById('summary').style.display='block';
+  let pct=answered>0?Math.round((correct/answered)*100):0;
+  let lv=getLevel(xp);
+  document.getElementById('sum-title').textContent=pct>=90?'Strålande jobbat!':pct>=70?'Bra jobbat!':'Fortsätt öva!';
+  document.getElementById('sum-desc').textContent=pct+'% rätt ('+correct+' av '+answered+' frågor)';
+  document.getElementById('sum-xp').textContent=xp;
+  document.getElementById('sum-level').textContent=lv;
+  document.getElementById('sum-correct').textContent=correct+'/'+answered;
+  document.getElementById('sum-streak').textContent=bestStreak;
+  document.getElementById('sum-pct').textContent=pct+'%';
+  let bar=document.getElementById('sum-bar');
+  bar.style.width='0%';
+  bar.style.background=pct>=70?'var(--xp)':'var(--wrong)';
+  setTimeout(()=>{ bar.style.width=pct+'%'; }, 100);
+  let mDiv=document.getElementById('sum-mistakes');
+  mDiv.innerHTML='';
+  let unique=[...new Map(mistakes.map(m=>[m.t,m])).values()];
+  if(unique.length>0){
+    let h=document.createElement('h3'); h.textContent='Öva mer på dessa:';
+    mDiv.appendChild(h);
+    unique.forEach(m=>{
+      let el=document.createElement('div'); el.className='mistake-item';
+      el.innerHTML='<strong>'+m.t+'</strong><span>'+m.d+'</span>';
+      mDiv.appendChild(el);
+    });
+  }
+}
+</script>
+</body>
+</html>
